@@ -1,0 +1,94 @@
+﻿@model SV23T1020463.Models.Common.PagedResult<SV23T1020463.Models.Partner.Shipper>
+
+@{
+    ViewBag.Title = "Quản lý Người giao hàng";
+}
+
+@section PageToolBar {
+    <a href="~/Shipper/Create" class="btn btn-primary d-flex align-items-center">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung
+    </a>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="formSearch" action="~/Shipper" method="get">
+            <div class="input-group">
+                <input type="text" name="searchValue"
+                       class="form-control"
+                       value="@ViewBag.SearchValue"
+                       placeholder="Tên người giao hàng..." autofocus />
+                <button type="submit" class="btn btn-info d-flex align-items-center">
+                    <i class="bi bi-search me-1"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mb-2 text-muted">
+    Danh sách này có <strong>@Model.RowCount</strong> người giao hàng
+</div>
+
+<div class="card">
+    <div class="card-body p-1">
+        <table class="table table-bordered table-hover mb-0">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Tên người giao hàng</th>
+                    <th>Điện thoại</th>
+                    <th class="text-center" style="width:120px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DataItems)
+                {
+                    <tr>
+                        <td>@item.ShipperName</td>
+                        <td>@item.Phone</td>
+                        <td class="text-center text-nowrap">
+                            <a href="~/Shipper/Edit/@item.ShipperID" class="btn btn-sm btn-primary me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="~/Shipper/Delete/@item.ShipperID" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer text-center">
+        <ul class="pagination justify-content-center flex-wrap mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="~/Shipper?page=@(Model.Page - 1)&searchValue=@ViewBag.SearchValue">&laquo; Trước</a>
+            </li>
+
+            @for (int p = 1; p <= Model.PageCount; p++)
+            {
+                if (p == 1 || p == Model.PageCount || (p >= Model.Page - 2 && p <= Model.Page + 2))
+                {
+                    if (p == Model.Page)
+                    {
+                        <li class="page-item active"><a class="page-link" href="#">@p</a></li>
+                    }
+                    else
+                    {
+                        <li class="page-item"><a class="page-link" href="~/Shipper?page=@p&searchValue=@ViewBag.SearchValue">@p</a></li>
+                    }
+                }
+                else if (p == Model.Page - 3 || p == Model.Page + 3)
+                {
+                    <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
+                }
+            }
+
+            <li class="page-item @(Model.Page >= Model.PageCount ? "disabled" : "")">
+                <a class="page-link" href="~/Shipper?page=@(Model.Page + 1)&searchValue=@ViewBag.SearchValue">Sau &raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,260 @@
+﻿@using SV23T1020463.Models.Sales
+@model OrderViewInfo
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    var details = ViewBag.OrderDetails as List<OrderDetailViewInfo>;
+    decimal total = details?.Sum(d => d.TotalPrice) ?? 0;
+
+    int currentStatus = Model != null ? (int)Model.Status : 1;
+}
+
+<div class="card card-primary card-outline shadow-sm rounded-4 border-0 mt-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center rounded-top-4">
+        <h5 class="card-title fw-bold mb-0 text-dark"><i class="bi bi-receipt text-primary me-2"></i>Chi tiết đơn hàng #@Model.OrderID</h5>
+
+        <div class="card-tools d-flex align-items-center gap-2 ms-auto">
+            @if (currentStatus == 1 || currentStatus == 2 || currentStatus == 3)
+            {
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary fw-bold dropdown-toggle shadow-sm" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-gear-fill me-1"></i> Xử lý đơn hàng
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        @if (currentStatus == 1)
+                        {
+                            <li><a class="dropdown-item py-2 fw-bold text-success" href="#" data-bs-toggle="modal" data-bs-target="#modalAccept"><i class="bi bi-check-circle-fill me-2"></i>Duyệt đơn hàng</a></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalReject"><i class="bi bi-ban me-2"></i>Từ chối đơn hàng</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalCancel"><i class="bi bi-trash-fill me-2"></i>Hủy đơn hàng</a></li>
+                        }
+                        else if (currentStatus == 2)
+                        {
+                            <li><a class="dropdown-item py-2 fw-bold text-info" href="#" data-bs-toggle="modal" data-bs-target="#modalShipping"><i class="bi bi-truck me-2"></i>Chuyển giao hàng</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalCancel"><i class="bi bi-trash-fill me-2"></i>Hủy đơn hàng</a></li>
+                        }
+                        else if (currentStatus == 3)
+                        {
+                            <li><a class="dropdown-item py-2 fw-bold text-success" href="#" data-bs-toggle="modal" data-bs-target="#modalFinish"><i class="bi bi-check2-all me-2"></i>Xác nhận giao thành công</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalCancel"><i class="bi bi-x-octagon-fill me-2"></i>Giao thất bại (Hủy đơn)</a></li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <a href="~/Order" class="btn btn-secondary fw-bold shadow-sm" title="Quay lại danh sách">
+                Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="row mb-5">
+            <div class="col-sm-4 border-end">
+                <h6 class="mb-3 text-primary fw-bold"><i class="bi bi-person-badge me-2"></i>Thông tin khách hàng</h6>
+                <div class="mb-2"><strong>Tên khách hàng:</strong> @Model.CustomerName</div>
+                <div class="mb-2"><strong>Điện thoại:</strong> @Model.CustomerPhone</div>
+                <div class="mb-2"><strong>Email:</strong> @Model.CustomerEmail</div>
+                <div class="mb-2"><strong>Địa chỉ:</strong> @Model.CustomerAddress</div>
+            </div>
+            <div class="col-sm-4 border-end ps-sm-4">
+                <h6 class="mb-3 text-primary fw-bold"><i class="bi bi-truck me-2"></i>Thông tin giao hàng</h6>
+                <div class="mb-2"><strong>Nơi giao:</strong> @Model.DeliveryProvince</div>
+                <div class="mb-2"><strong>Địa chỉ giao:</strong> @Model.DeliveryAddress</div>
+                <div class="mb-2"><strong>Đơn vị vận chuyển:</strong> @(string.IsNullOrEmpty(Model.ShipperName) ? "Chưa chỉ định" : Model.ShipperName)</div>
+                <div class="mb-2"><strong>Điện thoại ĐVVC:</strong> @(string.IsNullOrEmpty(Model.ShipperPhone) ? "---" : Model.ShipperPhone)</div>
+            </div>
+            <div class="col-sm-4 ps-sm-4">
+                <h6 class="mb-3 text-primary fw-bold"><i class="bi bi-info-circle me-2"></i>Thông tin đơn hàng</h6>
+                <div class="mb-2"><strong>Mã đơn hàng:</strong> #@Model.OrderID</div>
+                <div class="mb-2"><strong>Ngày lập:</strong> @Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="mb-2"><strong>Nhân viên phụ trách:</strong> @(string.IsNullOrEmpty(Model.EmployeeName) ? "Chưa duyệt" : Model.EmployeeName)</div>
+                <div class="mt-3">
+                    <strong>Trạng thái:</strong>
+                    @if (currentStatus == 1)
+                    {
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill shadow-sm">Đơn hàng vừa tạo</span>
+                    }
+                    else if (currentStatus == 2)
+                    {
+                        <span class="badge bg-info px-3 py-2 fs-6 rounded-pill shadow-sm">Đơn hàng đã được duyệt</span>
+                    }
+                    else if (currentStatus == 3)
+                    {
+                        <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill shadow-sm">Đang được vận chuyển</span>
+                    }
+                    else if (currentStatus == 4)
+                    {
+                        <span class="badge bg-success px-3 py-2 fs-6 rounded-pill shadow-sm">Đã giao thành công</span>
+                    }
+                    else if (currentStatus == -1)
+                    {
+                        <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill shadow-sm">Đã hủy</span>
+                    }
+                    else if (currentStatus == -2)
+                    {
+                        <span class="badge bg-secondary px-3 py-2 fs-6 rounded-pill shadow-sm">Bị từ chối</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive rounded-3 border">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center py-3">STT</th>
+                        <th class="py-3">Tên hàng</th>
+                        <th class="text-center py-3">ĐVT</th>
+                        <th class="text-center py-3">Số lượng</th>
+                        <th class="text-end py-3">Giá bán</th>
+                        <th class="text-end pe-4 py-3">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (details != null)
+                    {
+                        int stt = 1;
+                        foreach (var item in details)
+                        {
+                            <tr>
+                                <td class="text-center">@(stt++)</td>
+                                <td class="fw-bold">@item.ProductName</td>
+                                <td class="text-center">@item.Unit</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.SalePrice.ToString("N0") ₫</td>
+                                <td class="text-end pe-4 fw-bold text-primary">@item.TotalPrice.ToString("N0") ₫</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot class="bg-light">
+                    <tr>
+                        <td colspan="5" class="text-end fw-bold py-3">TỔNG CỘNG:</td>
+                        <td class="text-end pe-4 text-danger fw-bold fs-5 py-3">@total.ToString("N0") ₫</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAccept" tabindex="-1" aria-labelledby="modalAcceptLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="modalAcceptLabel"><i class="bi bi-check-circle-fill me-2"></i>Duyệt đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="~/Order/Accept" method="post">
+                <div class="modal-body fs-6 text-center py-4">
+                    <input type="hidden" name="id" value="@Model.OrderID" />
+                    Bạn có chắc chắn muốn duyệt và chấp nhận đơn <strong>#@Model.OrderID</strong> của khách hàng <strong class="text-primary">@Model.CustomerName</strong> không?
+                </div>
+                <div class="modal-footer justify-content-center bg-light">
+                    <button type="submit" class="btn btn-success px-4 fw-bold"><i class="bi bi-check-lg me-1"></i> Chấp nhận</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalShipping" tabindex="-1" aria-labelledby="modalShippingLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-info text-dark">
+                <h5 class="modal-title fw-bold" id="modalShippingLabel"><i class="bi bi-truck me-2"></i>Chọn đơn vị giao hàng - Đơn #@Model.OrderID</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="~/Order/Shipping" method="post">
+                <div class="modal-body py-4 px-4">
+                    <input type="hidden" name="id" value="@Model.OrderID" />
+                    <label class="form-label fw-bold mb-2">Đơn vị vận chuyển <span class="text-danger">*</span></label>
+                    <select name="shipperID" class="form-select form-select-lg shadow-sm" required>
+                        <option value="">-- Chọn đơn vị giao hàng --</option>
+                        @if (ViewBag.Shippers != null)
+                        {
+                            foreach (var shipper in ViewBag.Shippers)
+                            {
+                                <option value="@shipper.ShipperID">@shipper.ShipperName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer justify-content-center bg-light">
+                    <button type="submit" class="btn btn-info fw-bold px-4"><i class="bi bi-send-fill me-1"></i> Giao hàng</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalReject" tabindex="-1" aria-labelledby="modalRejectLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="modalRejectLabel"><i class="bi bi-ban me-2"></i>Từ chối đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="~/Order/Reject" method="post">
+                <div class="modal-body fs-6 text-center py-4">
+                    <input type="hidden" name="id" value="@Model.OrderID" />
+                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                    <p class="mt-3 mb-0">Bạn có chắc chắn muốn <strong>từ chối</strong> đơn hàng <strong>#@Model.OrderID</strong> của khách hàng <strong class="text-primary">@Model.CustomerName</strong> không?</p>
+                </div>
+                <div class="modal-footer justify-content-center bg-light">
+                    <button type="submit" class="btn btn-danger px-4 fw-bold"><i class="bi bi-x-circle me-1"></i> Xác nhận từ chối</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCancel" tabindex="-1" aria-labelledby="modalCancelLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="modalCancelLabel"><i class="bi bi-trash-fill me-2"></i>Hủy đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="~/Order/Cancel" method="post">
+                <div class="modal-body fs-6 text-center py-4">
+                    <input type="hidden" name="id" value="@Model.OrderID" />
+                    <i class="bi bi-trash text-danger" style="font-size: 3rem;"></i>
+                    <p class="mt-3 mb-0">Bạn có chắc chắn muốn <strong>hủy</strong> đơn hàng <strong>#@Model.OrderID</strong> không?</p>
+                    <small class="text-muted d-block mt-2">Hành động này không thể hoàn tác.</small>
+                </div>
+                <div class="modal-footer justify-content-center bg-light">
+                    <button type="submit" class="btn btn-danger px-4 fw-bold"><i class="bi bi-check2-circle me-1"></i> Xác nhận hủy</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalFinish" tabindex="-1" aria-labelledby="modalFinishLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="modalFinishLabel"><i class="bi bi-check2-all me-2"></i>Hoàn tất đơn hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="~/Order/Finish" method="post">
+                <div class="modal-body fs-6 text-center py-4">
+                    <input type="hidden" name="id" value="@Model.OrderID" />
+                    <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                    <p class="mt-3 mb-0">Xác nhận đơn hàng <strong>#@Model.OrderID</strong> đã được giao thành công đến khách hàng?</p>
+                </div>
+                <div class="modal-footer justify-content-center bg-light">
+                    <button type="submit" class="btn btn-success px-4 fw-bold"><i class="bi bi-check-lg me-1"></i> Xác nhận hoàn tất</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

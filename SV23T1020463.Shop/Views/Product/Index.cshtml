@@ -1,0 +1,242 @@
+﻿@using SV23T1020463.Models.Catalog
+@using SV23T1020463.Models.Common
+@model PagedResult<Product>
+@{
+    ViewData["Title"] = "Cửa hàng";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%) !important;
+    }
+
+    main {
+        background: transparent !important;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 90px; z-index: 1020;">
+            <div class="card-header bg-primary text-white fw-bold">
+                <i class="bi bi-funnel-fill"></i> Bộ lọc sản phẩm
+            </div>
+            <div class="card-body">
+                <form action="~/Product" method="get" id="filterForm">
+                    <input type="hidden" name="searchValue" value="@ViewBag.SearchValue" />
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Danh mục</label>
+                        <select class="form-select" name="categoryID" onchange="document.getElementById('filterForm').submit()">
+                            <option value="0">-- Tất cả loại hàng --</option>
+                            @foreach (var cat in ViewBag.Categories)
+                            {
+                                if (cat.CategoryID == ViewBag.CategoryID)
+                                {
+                                    <option value="@cat.CategoryID" selected>@cat.CategoryName</option>
+                                }
+                                else
+                                {
+                                    <option value="@cat.CategoryID">@cat.CategoryName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Khoảng giá</label>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="priceRange" value="" id="p0"
+                            @(string.IsNullOrEmpty(ViewBag.PriceRange) ? "checked" : "") onchange="this.form.submit()">
+                            <label class="form-check-label fw-bold text-primary" for="p0">Tất cả mức giá</label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="priceRange" value="under5" id="p1"
+                            @(ViewBag.PriceRange == "under5" ? "checked" : "") onchange="this.form.submit()">
+                            <label class="form-check-label" for="p1">Dưới 5 triệu</label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="priceRange" value="5to10" id="p2"
+                            @(ViewBag.PriceRange == "5to10" ? "checked" : "") onchange="this.form.submit()">
+                            <label class="form-check-label" for="p2">5tr - 10tr</label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="priceRange" value="10to20" id="p3"
+                            @(ViewBag.PriceRange == "10to20" ? "checked" : "") onchange="this.form.submit()">
+                            <label class="form-check-label" for="p3">10tr - 20tr</label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="priceRange" value="above20" id="p4"
+                            @(ViewBag.PriceRange == "above20" ? "checked" : "") onchange="this.form.submit()">
+                            <label class="form-check-label" for="p4">Trên 20 triệu</label>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <h4 class="mb-3 border-bottom pb-2">
+            Danh sách mặt hàng
+            @if (!string.IsNullOrEmpty(ViewBag.SearchValue))
+            {
+                <small class="text-muted fs-6">(Kết quả cho: "@ViewBag.SearchValue")</small>
+            }
+        </h4>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @if (Model != null && Model.DataItems.Count > 0)
+            {
+                foreach (var item in Model.DataItems)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm product-card border-0">
+                            <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                 class="card-img-top" alt="@item.ProductName" style="height: 200px; object-fit: cover;">
+
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title text-truncate" title="@item.ProductName">@item.ProductName</h6>
+                                <p class="text-danger fw-bold fs-5 mb-auto">@item.Price.ToString("N0") ₫</p>
+                            </div>
+
+                            <div class="card-footer bg-white border-0 px-3 pb-3 pt-0">
+                                <a href="~/Product/Details/@item.ProductID" class="btn btn-sm btn-outline-secondary w-100 mb-2">Chi tiết</a>
+
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary w-50 require-login-action ajax-add-cart" data-id="@item.ProductID">
+                                        <i class="bi bi-cart-plus"></i> Thêm
+                                    </button>
+
+                                    <form action="~/Cart/AddToCart" method="post" class="w-50 m-0">
+                                        <input type="hidden" name="productID" value="@item.ProductID" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <input type="hidden" name="isBuyNow" value="true" />
+                                        <button type="submit" class="btn btn-primary w-100 require-login-action">
+                                            Mua
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info w-100 text-center">
+                        Không tìm thấy mặt hàng nào phù hợp với điều kiện tìm kiếm.
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model != null && Model.PageCount > 1)
+        {
+            int startPage = Math.Max(1, Model.Page - 2);
+            int endPage = Math.Min(Model.PageCount, Model.Page + 2);
+
+            string urlBase = $"/Product?searchValue={ViewBag.SearchValue}&categoryID={ViewBag.CategoryID}&priceRange={ViewBag.PriceRange}&page=";
+
+            <nav aria-label="Page navigation" class="mt-5 mb-4">
+                <ul class="pagination justify-content-center shadow-sm" style="border-radius: 8px; overflow: hidden;">
+
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link text-primary fw-bold" href="@urlBase@(Model.Page - 1)">« Trước</a>
+                    </li>
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item"><a class="page-link" href="@(urlBase)1">1</a></li>
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled"><span class="page-link text-muted">...</span></li>
+                        }
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                            <a class="page-link" href="@urlBase@i">@i</a>
+                        </li>
+                    }
+
+                    @if (endPage < Model.PageCount)
+                    {
+                        @if (endPage < Model.PageCount - 1)
+                        {
+                            <li class="page-item disabled"><span class="page-link text-muted">...</span></li>
+                        }
+                        <li class="page-item"><a class="page-link" href="@urlBase@(Model.PageCount)">@Model.PageCount</a></li>
+                    }
+
+                    <li class="page-item @(Model.Page >= Model.PageCount ? "disabled" : "")">
+                        <a class="page-link text-primary fw-bold" href="@urlBase@(Model.Page + 1)">Sau »</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var isAuth = '@(User.Identity?.IsAuthenticated ?? false)' === 'True';
+
+            $('.ajax-add-cart').click(function (e) {
+                if (!isAuth) {
+                    return; 
+                }
+
+                e.preventDefault();
+                var btn = $(this);
+                var productId = btn.data('id');
+
+                var originalHtml = btn.html();
+                btn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>').prop('disabled', true);
+
+                $.ajax({
+                    url: '/Cart/AddToCartAjax',
+                    type: 'POST',
+                    data: { productID: productId, quantity: 1 },
+                    success: function (res) {
+                        if (res.success) {
+                            var cartIconLink = $('a[href="/Cart"]');
+                            var badge = cartIconLink.find('.badge');
+
+                            if (badge.length > 0) {
+                                badge.text(res.cartCount);
+                            } else {
+                                cartIconLink.append('<span class="position-absolute top-25 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">' + res.cartCount + '</span>');
+                            }
+
+                            const Toast = Swal.mixin({
+                                toast: true,
+                                position: "top-end",
+                                showConfirmButton: false,
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+                            Toast.fire({
+                                icon: "success",
+                                iconColor: "#198754",
+                                title: "Đã thêm vào giỏ hàng!"
+                            });
+                        }
+                    },
+                    complete: function () {
+                        btn.html(originalHtml).prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

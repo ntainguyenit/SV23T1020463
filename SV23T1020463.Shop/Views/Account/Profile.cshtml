@@ -1,0 +1,89 @@
+﻿@model SV23T1020463.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%) !important;
+    }
+
+    main {
+        background: transparent !important;
+    }
+</style>
+
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-8">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>Hồ sơ cá nhân</h4>
+            </div>
+            <div class="card-body p-4 p-md-5">
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Message"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
+                <form action="~/Account/Profile" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email đăng nhập</label>
+                        <input type="text" class="form-control bg-light" value="@Model.Email" readonly disabled />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Họ và Tên <span class="text-danger">*</span></label>
+                            <input type="text" name="customerName" class="form-control" value="@Model.CustomerName" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Số điện thoại</label>
+                            <input type="tel" name="phone" class="form-control" value="@Model.Phone" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tỉnh/Thành phố</label>
+                            <select class="form-select" name="province" required>
+                                <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                                @if (ViewBag.Provinces != null)
+                                {
+                                    foreach (var p in ViewBag.Provinces)
+                                    {
+                                        if (p.ProvinceName == Model.Province)
+                                        {
+                                            <option value="@p.ProvinceName" selected>@p.ProvinceName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label fw-bold">Địa chỉ chi tiết</label>
+                            <input type="text" name="address" class="form-control" value="@Model.Address" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="~/Account/ChangePassword" class="btn btn-outline-warning fw-bold">
+                            <i class="bi bi-key-fill"></i> Đổi mật khẩu
+                        </a>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">
+                            <i class="bi bi-save"></i> LƯU THAY ĐỔI
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title"><i class="bi bi-trash"></i> Xác nhận</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body text-center py-4">
+    <p class="mb-0 fs-5">Bạn có chắc chắn muốn xóa toàn bộ mặt hàng trong giỏ không?</p>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        Hủy bỏ
+    </button>
+    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" onclick="clearCart()">
+        Xóa tất cả
+    </button>
+</div>

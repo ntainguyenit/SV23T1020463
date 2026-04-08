@@ -1,0 +1,70 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%) !important;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    main {
+        flex-grow: 1;
+        display: flex;
+        align-items: center; 
+        justify-content: center; 
+        background: transparent !important;
+        padding: 0 !important; 
+    }
+
+    .login-card-custom {
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15) !important;
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+        width: 100%;
+        max-width: 450px; 
+        margin: 0; 
+    }
+</style>
+
+<div class="card login-card-custom bg-white">
+    <div class="card-header bg-primary text-white text-center py-3">
+        <h4 class="mb-0"><i class="bi bi-person-circle"></i> Đăng Nhập</h4>
+    </div>
+    <div class="card-body p-4 p-md-5">
+        <form action="~/Account/Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input type="email" name="email" class="form-control" value="@ViewBag.Email" placeholder="Nhập email" required autofocus />
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Mật khẩu</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+                </div>
+            </div>
+
+            <div class="mb-3 text-center">
+                @Html.ValidationMessage("Error", new { @class = "text-danger fw-bold" })
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                ĐĂNG NHẬP
+            </button>
+
+            <div class="mt-4 text-center">
+                <p class="mb-0">Bạn chưa có tài khoản? <a href="~/Account/Register" class="text-decoration-none fw-bold">Đăng ký ngay</a></p>
+            </div>
+        </form>
+    </div>
+</div>

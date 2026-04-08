@@ -1,0 +1,38 @@
+﻿@model SV23T1020463.Models.Sales.OrderDetailViewInfo
+@{
+    Layout = null;
+}
+
+<div class="modal-header bg-primary text-white">
+    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Cập nhật mặt hàng</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<form action="~/Order/EditCartItem" method="post" onsubmit="updateCartItem(event, this)">
+    <div class="modal-body">
+        <input type="hidden" name="productId" value="@Model.ProductID" />
+
+        <div class="mb-3">
+            <label class="form-label">Tên mặt hàng:</label>
+            <input type="text" class="form-control" value="@Model.ProductName" readonly />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Số lượng:</label>
+                <input type="number" name="quantity" class="form-control" value="@Model.Quantity" min="1" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Giá bán:</label>
+                <input type="text" name="salePrice" class="form-control money-input" value="@Model.SalePrice.ToString("0")" />
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+    </div>
+</form>
+
+<script>
+    initAutoNumeric();
+</script>

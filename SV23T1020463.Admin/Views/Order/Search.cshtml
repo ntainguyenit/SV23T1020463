@@ -1,0 +1,119 @@
+﻿@using SV23T1020463.Models.Sales
+@model SV23T1020463.Models.Common.PagedResult<SV23T1020463.Models.Sales.OrderViewInfo>
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div class="mb-2 text-muted">
+        Danh sách này có <strong>@Model.RowCount</strong> đơn hàng. Trang @Model.Page / @Model.PageCount
+    </div>
+
+    <div class="card">
+        <div class="card-body p-1">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0 align-middle">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th class="text-nowrap">Ngày đặt hàng</th>
+                            <th class="text-nowrap">Tên khách hàng</th>
+                            <th class="text-nowrap">Điện thoại</th>
+                            <th class="text-nowrap">Ngày duyệt</th>
+                            <th class="text-nowrap">Nhân viên xử lý</th>
+                            <th class="text-center" style="width:120px;">Trạng thái</th>
+                            <th class="text-center" style="width:40px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DataItems != null && Model.DataItems.Any())
+                        {
+                            foreach (var item in Model.DataItems)
+                            {
+                                <tr>
+                                    <td>@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.CustomerName</td>
+                                    <td>@item.CustomerPhone</td>
+                                    <td>@(item.AcceptTime.HasValue && item.AcceptTime.Value.Year > 2000 ? item.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                                    <td>@item.EmployeeName</td>
+                                    <td class="text-center">
+                                        @if (item.Status == OrderStatusEnum.New)
+                                        {
+                                            <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                        }
+                                        else if (item.Status == OrderStatusEnum.Accepted)
+                                        {
+                                            <span class="badge bg-info text-dark">Đã duyệt</span>
+                                        }
+                                        else if (item.Status == OrderStatusEnum.Shipping)
+                                        {
+                                            <span class="badge bg-primary">Đang giao</span>
+                                        }
+                                        else if (item.Status == OrderStatusEnum.Completed)
+                                        {
+                                            <span class="badge bg-success">Hoàn tất</span>
+                                        }
+                                        else if (item.Status == OrderStatusEnum.Cancelled)
+                                        {
+                                            <span class="badge bg-danger">Bị hủy</span>
+                                        }
+                                        else if (item.Status == OrderStatusEnum.Rejected)
+                                        {
+                                            <span class="badge bg-secondary">Bị từ chối</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-nowrap">
+                                        <a href="~/Order/Details/@item.OrderID" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-receipt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">Không tìm thấy đơn hàng nào!</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.PageCount > 1)
+        {
+            <div class="card-footer">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @(Model.Page - 1))">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @foreach (var p in Model.GetDisplayPages(3))
+                    {
+                        if (p.Page == 0)
+                        {
+                            <li class="page-item disabled"><a class="page-link" href="javascript:;">...</a></li>
+                        }
+                        else
+                        {
+                            <li class="page-item @(p.Page == Model.Page ? "active" : "")">
+                                <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">
+                                    @p.Page
+                                </a>
+                            </li>
+                        }
+                    }
+
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @(Model.Page + 1))">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+}

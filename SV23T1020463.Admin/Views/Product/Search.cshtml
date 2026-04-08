@@ -1,0 +1,101 @@
+﻿@model SV23T1020463.Models.Common.PagedResult<SV23T1020463.Models.Catalog.Product>
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div class="mb-2 text-muted">
+        Danh sách này có <strong>@Model.RowCount</strong> mặt hàng. Trang @Model.Page / @Model.PageCount
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-1">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0 align-middle">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th class="text-center" style="width:80px;">Ảnh</th>
+                            <th>Mặt hàng</th>
+                            <th class="text-center" style="width:120px;">Đơn vị</th>
+                            <th class="text-end" style="width:120px;">Giá</th>
+                            <th class="text-center" style="width:140px;">Trạng thái</th>
+                            <th class="text-center" style="width:100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DataItems != null && Model.DataItems.Any())
+                        {
+                            foreach (var item in Model.DataItems)
+                            {
+                                <tr>
+                                    <td class="text-center">
+                                        <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                             class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;" alt="Ảnh" />
+                                    </td>
+                                    <td>
+                                        <strong>@item.ProductName</strong><br />
+                                        <small class="text-muted">@item.ProductDescription</small>
+                                    </td>
+                                    <td class="text-center">@item.Unit</td>
+                                    <td class="text-end fw-bold text-primary">@item.Price.ToString("N0")</td>
+                                    <td class="text-center">
+                                        @if (item.IsSelling)
+                                        {
+                                            <span class="badge bg-success px-2 py-1">Đang bán</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary px-2 py-1">Ngừng bán</span>
+                                        }
+                                    </td>
+                                    <td class="text-center text-nowrap">
+                                        <a href="~/Product/Edit/@item.ProductID" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a href="~/Product/Delete/@item.ProductID" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Không tìm thấy mặt hàng nào!</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.PageCount > 1)
+        {
+            <div class="card-footer bg-white">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @(Model.Page - 1))"><i class="bi bi-chevron-left"></i></a>
+                    </li>
+                    @foreach (var p in Model.GetDisplayPages(3))
+                    {
+                        if (p.Page == 0)
+                        {
+                            <li class="page-item disabled"><a class="page-link" href="javascript:;">...</a></li>
+                        }
+                        else
+                        {
+                            <li class="page-item @(p.Page == Model.Page ? "active" : "")">
+                                <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">@p.Page</a>
+                            </li>
+                        }
+                    }
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" href="javascript:;" onclick="paginationSearch(event, document.getElementById('formSearch'), @(Model.Page + 1))"><i class="bi bi-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+}

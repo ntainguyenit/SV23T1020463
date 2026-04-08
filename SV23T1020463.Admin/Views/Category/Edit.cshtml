@@ -1,0 +1,53 @@
+﻿@model SV23T1020463.Models.Catalog.Category
+@{
+}
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu dữ liệu
+    </button>
+    <a href="~/Category" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tags me-2"></i>
+                    Thông tin loại hàng
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" action="~/Category/Save" method="post">
+
+                    <input type="hidden" name="categoryID" value="@Model.CategoryID" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên loại hàng <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="categoryName"
+                               value="@Model.CategoryName"
+                               class="form-control"
+                               placeholder="Nhập tên loại hàng" autofocus />
+
+                        @Html.ValidationMessage("CategoryName", new { @class = "text-danger small fw-bold" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Nhập mô tả loại hàng">@Model.Description</textarea>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

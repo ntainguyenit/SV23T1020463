@@ -1,0 +1,130 @@
+﻿@using SV23T1020463.Models.Catalog
+@model Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    string photoPath = string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo;
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%) !important;
+    }
+
+    main {
+        background: transparent !important;
+    }
+</style>
+
+<div class="mb-4">
+    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Quay lại sản phẩm
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 p-4">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="text-center mb-3 p-3 border rounded bg-white">
+                <img src="~/images/products/@photoPath"
+                     class="img-fluid" alt="@Model.ProductName" style="max-height: 400px; object-fit: contain;">
+            </div>
+
+            @if (ViewBag.Photos != null && ViewBag.Photos.Count > 0)
+            {
+                <div class="d-flex overflow-auto gap-2 pb-2">
+                    @foreach (var p in (List<ProductPhoto>)ViewBag.Photos)
+                    {
+                        <img src="~/images/products/@p.Photo" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;">
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 mb-3">
+                    <li class="breadcrumb-item"><a href="~/" class="text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="~/Product" class="text-decoration-none">Sản phẩm</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Unit</li>
+                </ol>
+            </nav>
+
+            <h1 class="fw-bold h2 mb-2">@Model.ProductName</h1>
+            <p class="text-muted mb-4">Đơn vị tính: <span class="badge bg-secondary">@Model.Unit</span></p>
+
+            <div class="bg-light p-3 rounded mb-4">
+                <h2 class="text-danger fw-bold m-0">@Model.Price.ToString("N0") ₫</h2>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold border-bottom pb-2">Mô tả sản phẩm:</h6>
+                <div class="text-secondary" style="white-space: pre-line;">
+                    @Model.ProductDescription
+                </div>
+            </div>
+
+            @if (ViewBag.Attributes != null && ViewBag.Attributes.Count > 0)
+            {
+                <div class="mb-4">
+                    <h6 class="fw-bold border-bottom pb-2">Thông số kỹ thuật:</h6>
+                    <table class="table table-sm table-striped table-bordered mt-2">
+                        @foreach (var attr in (List<ProductAttribute>)ViewBag.Attributes)
+                        {
+                            <tr>
+                                <td width="40%" class="text-muted bg-light fw-medium">@attr.AttributeName</td>
+                                <td class="fw-bold text-dark">@attr.AttributeValue</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            }
+
+            <form action="~/Cart/AddToCart" method="post" class="mt-4 p-4 border rounded-3 bg-white shadow-sm">
+                <input type="hidden" name="productID" value="@Model.ProductID" />
+
+                <div class="d-flex align-items-center flex-wrap gap-3">
+                    <div class="d-flex align-items-center">
+                        <label class="fw-bold text-secondary me-3 mb-0">Số Lượng</label>
+                        <div class="input-group" style="width: 130px;">
+                            <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)">
+                                <i class="bi bi-dash-lg"></i>
+                            </button>
+
+                            <input type="text" id="quantity" name="quantity" value="1"
+                                   class="form-control text-center fw-bold" autocomplete="off" readonly style="background-color: #fff;" />
+
+                            <button class="btn btn-outline-secondary" type="button" onclick="changeQty(1)">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm py-2 require-login-action">
+                            <i class="bi bi-cart-plus-fill me-2"></i> Thêm vào giỏ hàng
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeQty(amount) {
+            var qtyInput = document.getElementById('quantity');
+
+            var currentQty = parseInt(qtyInput.value, 10);
+
+            if (isNaN(currentQty)) currentQty = 1;
+
+            var newQty = currentQty + amount;
+
+            if (newQty < 1) newQty = 1;
+            if (newQty > 99) newQty = 99;
+
+            qtyInput.value = newQty;
+        }
+    </script>
+}

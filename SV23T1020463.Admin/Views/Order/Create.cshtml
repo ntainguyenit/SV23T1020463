@@ -1,0 +1,256 @@
+﻿@model SV23T1020463.Models.Catalog.ProductSearchInput
+
+@{
+    ViewBag.Title = "Lập đơn hàng";
+}
+
+<div class="row">
+    <div class="col-4">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search"></i>
+                    Lựa chọn hàng cần bán
+                </h5>
+            </div>
+
+            <div class="card-body" style="padding-bottom: 0;">
+                <form id="formSearch" action="/Order/SearchProduct" method="get" data-container="#searchResult" onsubmit="event.preventDefault(); doSearch(this, 1);" class="mb-3">
+                    <input type="hidden" asp-for="PageSize" />
+                    <div class="input-group">
+                        <input class="form-control"
+                               asp-for="SearchValue"
+                               placeholder="Nhập tên mặt hàng cần tìm" autofocus />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="searchResult">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-8">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-outline card-success">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-cart"></i>
+                            Danh sách mặt hàng đã chọn
+                        </h5>
+                    </div>
+
+                    <div class="card-body" id="cart">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-person"></i>
+                            Thông tin khách hàng & nơi giao hàng
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+                        <form id="formOrder" action="~/Order/CreateOrder" method="post" onsubmit="createOrder(event, this)">
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Khách hàng</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="customerID">
+                                        <option value="0">-- Chọn khách hàng --</option>
+                                        @{
+                                            // Khởi tạo tham số tìm kiếm (lấy trang 1, 1000 khách hàng để hiện hết list)
+                                            var customerInput = new SV23T1020463.Models.Common.PaginationSearchInput() { Page = 1, PageSize = 1000, SearchValue = "" };
+                                            // Gọi hàm Async và lấy thuộc tính .Data từ kết quả trả về
+                                            var customers = await SV23T1020463.BusinessLayers.PartnerDataService.ListCustomersAsync(customerInput);
+                                        }
+                                        @foreach (var c in customers.DataItems)
+                                        {
+                                            <option value="@c.CustomerID">@c.CustomerName</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Tỉnh/thành</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="deliveryProvince">
+                                        <option value="">-- Chọn Tỉnh/thành --</option>
+                                        @{
+                                            var provinces = await SV23T1020463.BusinessLayers.DictionaryDataService.ListProvincesAsync();
+                                        }
+                                        @foreach (var p in provinces)
+                                        {
+                                            <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Địa chỉ</label>
+                                <div class="col-md-10">
+                                    <textarea class="form-control" name="deliveryAddress" placeholder="Nhập địa chỉ giao hàng cụ thể"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Lập đơn hàng
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. Hàm load giỏ hàng (JS thuần)
+        function showCart() {
+            fetch('/Order/ShowCart')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('cart').innerHTML = html;
+                });
+        }
+
+        // 2. Hàm thêm mặt hàng vào giỏ
+        function addCartItem(event, form) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code == 0) {
+                    alert(result.message);
+                } else {
+                    showCart();
+                }
+            })
+            .catch(error => {
+                alert("Lỗi kết nối. Không thể thêm vào giỏ hàng!");
+            });
+        }
+
+        // 3. Hàm cập nhật giỏ hàng (Edit)
+        function updateCartItem(event, form) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code == 1) {
+                    bootstrap.Modal.getInstance(document.getElementById('dialogModal')).hide();
+                    showCart();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi cập nhật giỏ hàng:", error);
+            });
+        }
+
+        // 4. Hàm xóa mặt hàng đơn lẻ
+        function deleteCartItem(productId) {
+            fetch(`/Order/DeleteCartItem?productId=${productId}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code == 1) {
+                    showCart();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi xóa hàng:", error);
+            });
+        }
+
+        // 5. Hàm xóa sạch giỏ hàng
+        function clearCart() {
+            fetch('/Order/ClearCart', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code == 1) {
+                    showCart();
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi xóa sạch giỏ hàng:", error);
+            });
+        }
+
+        // 6. Hàm lập đơn hàng (Chốt đơn)
+        function createOrder(event, form) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code == 0) {
+                    alert(result.message);
+                } else {
+                    // Thành công: Chuyển sang trang chi tiết đơn hàng
+                    window.location.href = "/Order/Details/" + result.message;
+                }
+            });
+        }
+
+        // 7. Hàm tìm kiếm mặt hàng (AJAX jQuery)
+        function doSearch(formSearch, page) {
+            var action = $(formSearch).prop("action");
+            var method = $(formSearch).prop("method");
+            var container = $(formSearch).data("container");
+
+            var searchData = $(formSearch).serializeArray();
+            searchData.push({ "name": "Page", "value": page });
+
+            $.ajax({
+                type: method,
+                url: action,
+                data: searchData,
+                success: function (result) {
+                    $(container).html(result);
+                    // Format lại tiền tệ nếu có thư viện AutoNumeric
+                    if(typeof initAutoNumeric === 'function') initAutoNumeric();
+                },
+                error: function (xhr, status, error) {
+                    $(container).html('<div class="alert alert-danger m-3">Lỗi AJAX: ' + error + '</div>');
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            doSearch("#formSearch", @Model.Page);
+            showCart();
+        });
+    </script>
+}

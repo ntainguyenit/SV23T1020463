@@ -1,0 +1,57 @@
+﻿@using SV23T1020463.Admin
+@{
+    var userData = User.GetUserData();
+    string photoPath = string.IsNullOrEmpty(userData?.Photo) ? "nophoto.png" : userData.Photo;
+}
+
+<nav class="app-header navbar navbar-expand bg-body-secondary">
+    <div class="container-fluid">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                    <i class="bi bi-list"></i>
+                </a>
+            </li>
+            <li class="nav-item d-none d-md-block"><a href="~/" class="nav-link">Trang chủ</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown user-menu" style="position: relative;">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <img src="~/images/employees/@photoPath" class="user-image rounded-circle shadow" alt="User Image" />
+                    <span class="d-none d-md-inline">@(userData?.DisplayName ?? "Khách")</span>
+                </a>
+
+                @if (TempData["LoginSuccess"] != null)
+                {
+                    <div id="login-alert-header"
+                         class="alert alert-success alert-dismissible fade show shadow fw-bold mb-0"
+                         role="alert"
+                         style="position: absolute; top: 100%; right: 10px; width: 320px; z-index: 2000; margin-top: 5px; border-radius: 10px; padding: 12px 45px 12px 15px; white-space: nowrap;">
+
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <span>@TempData["LoginSuccess"]</span>
+                        </div>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"
+                                style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%); padding: 0.5rem;"></button>
+                    </div>
+                }
+
+                <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                    <li class="user-header text-bg-primary">
+                        <img src="~/images/employees/@photoPath" class="rounded-circle shadow" alt="User Image" />
+                        <p>
+                            @(userData?.DisplayName ?? "Khách")
+                            <small>@userData?.Email</small>
+                        </p>
+                    </li>
+                    <li class="user-footer">
+                        <a href="~/Account/ChangePassword" class="btn btn-default btn-flat">Đổi mật khẩu</a>
+                        <a href="~/Account/Logout" class="btn btn-danger btn-flat float-end text-white">Thoát</a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>

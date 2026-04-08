@@ -1,0 +1,37 @@
+﻿@model SV23T1020463.Models.Catalog.ProductPhoto
+@{
+}
+
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Xác nhận xóa ảnh</h5>
+    </div>
+    <div class="card-body">
+        <form action="~/Product/DeletePhoto/@Model.ProductID?photoId=@Model.PhotoID" method="post">
+
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> Bạn có chắc muốn xóa bức ảnh này ra khỏi thư viện không?
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 fw-bold align-middle">Hình ảnh:</label>
+                <div class="col-sm-10">
+                    <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                         class="img-thumbnail" style="max-height: 120px;" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-4">
+                <label class="col-sm-2 fw-bold">Mô tả:</label>
+                <div class="col-sm-10">@(string.IsNullOrEmpty(Model.Description) ? "(Không có mô tả)" : Model.Description)</div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Xác nhận xóa
+                </button>
+                <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary ms-1">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>

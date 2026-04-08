@@ -1,0 +1,87 @@
+﻿@{
+    ViewData["Title"] = "Bổ sung khách hàng";
+}
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin khách hàng</h3>
+    </div>
+
+    <div class="card-body">
+        <form action="~/Customer/Save" method="post">
+
+            <input type="hidden" name="CustomerID" value="0" />
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Tên khách hàng:</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" name="CustomerName" required autofocus placeholder="Nhập tên khách hàng (VD: Công ty ABC)" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Tên giao dịch:</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" name="ContactName" required placeholder="Nhập tên giao dịch (VD: Mr. Nguyen Van A)" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Điện thoại:</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" name="Phone" placeholder="Nhập số điện thoại" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Email:</label>
+                <div class="col-sm-10">
+                    <input type="email" class="form-control" name="Email" required placeholder="Nhập email liên hệ" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Địa chỉ:</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" name="Address" placeholder="Nhập địa chỉ" />
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Tỉnh/Thành:</label>
+                <div class="col-sm-10">
+                    <select class="form-select" name="Province">
+                        <option value="">-- Chọn Tỉnh/Thành --</option>
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                        <option value="Đà Nẵng">Đà Nẵng</option>
+                        <option value="Cần Thơ">Cần Thơ</option>
+                        <option value="Huế">Huế</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-2 col-form-label">Trạng thái:</label>
+                <div class="col-sm-10 d-flex align-items-center">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="IsLocked" name="IsLocked" value="true">
+                        <label class="form-check-label" for="IsLocked">
+                            Tài khoản bị khóa
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Lưu dữ liệu
+                </button>
+                <a href="~/Customer" class="btn btn-secondary border">
+                    Quay lại
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>

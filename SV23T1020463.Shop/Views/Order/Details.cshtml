@@ -1,0 +1,277 @@
+﻿@using SV23T1020463.Models.Sales
+@model OrderViewInfo
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.OrderID}";
+    var details = ViewBag.OrderDetails as List<OrderDetailViewInfo>;
+    decimal total = details?.Sum(d => d.TotalPrice) ?? 0;
+
+    int currentStatus = (int)Model.Status;
+    bool isCanceled = currentStatus < 0;
+
+    string c1 = "success"; 
+    string c2 = currentStatus >= 2 && !isCanceled ? "success" : "light"; 
+    string c3 = currentStatus >= 3 && !isCanceled ? "success" : "light"; 
+    string c4 = currentStatus == 4 ? "success" : "light"; 
+
+    string l1 = currentStatus >= 2 && !isCanceled ? "success" : "light";
+    string l2 = currentStatus >= 3 && !isCanceled ? "success" : "light";
+    string l3 = currentStatus == 4 ? "success" : "light";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%) !important;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    main {
+        flex-grow: 1;
+        background: transparent !important;
+    }
+
+    .card {
+        box-shadow: 0 12px 35px rgba(0,0,0,0.06) !important;
+        border-radius: 16px !important;
+        border: none !important;
+    }
+
+    .btn-outline-secondary {
+        background-color: #fff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        border: none;
+        font-weight: 600;
+        transition: transform 0.2s;
+    }
+
+        .btn-outline-secondary:hover {
+            transform: translateY(-2px);
+            background-color: #f8f9fa;
+        }
+
+    .step-icon {
+        width: 50px;
+        height: 50px;
+        z-index: 2;
+        transition: all 0.3s ease;
+    }
+
+    .step-line {
+        height: 4px;
+        margin-top: -30px;
+        z-index: 1;
+        transition: all 0.3s ease;
+    }
+
+    .bg-light-step {
+        background-color: #e9ecef;
+        color: #adb5bd;
+    }
+</style>
+
+<div class="mb-3 mt-4">
+    <a href="~/Order" class="btn btn-outline-secondary btn-sm px-3 py-2 text-dark"><i class="bi bi-arrow-left me-1"></i> Quay lại lịch sử</a>
+</div>
+
+<div class="card mb-4" style="background: linear-gradient(to right, #ffffff, #fdfdfd);">
+    <div class="card-body p-4 p-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5">
+            <div>
+                <span class="text-muted text-uppercase fw-bold" style="font-size: 0.85rem; letter-spacing: 1px;">Mã đơn hàng</span>
+                <h2 class="fw-bold mb-0">Đơn hàng #@Model.OrderID</h2>
+            </div>
+            <div class="mt-3 mt-md-0">
+                @if (currentStatus == 1)
+                {
+                    <span class="badge bg-primary px-4 py-2 fs-6 rounded-pill">Vừa tiếp nhận</span>
+                }
+                else if (currentStatus == 2)
+                {
+                    <span class="badge bg-info px-4 py-2 fs-6 rounded-pill">Đã duyệt</span>
+                }
+                else if (currentStatus == 3)
+                {
+                    <span class="badge bg-warning text-dark px-4 py-2 fs-6 rounded-pill">Đang giao hàng</span>
+                }
+                else if (currentStatus == 4)
+                {
+                    <span class="badge bg-success px-4 py-2 fs-6 rounded-pill">Đã hoàn tất</span>
+                }
+                else if (currentStatus == -1)
+                {
+                    <span class="badge bg-danger px-4 py-2 fs-6 rounded-pill">Đã hủy</span>
+                }
+                else if (currentStatus == -2)
+                {
+                    <span class="badge bg-danger px-4 py-2 fs-6 rounded-pill">Bị từ chối</span>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center position-relative text-center w-100 px-2 px-md-5">
+
+            <div class="d-flex flex-column align-items-center" style="width: 90px;">
+                <div class="rounded-circle bg-@c1 text-white d-flex align-items-center justify-content-center mb-2 shadow-sm step-icon">
+                    <i class="bi bi-bag-check fs-4"></i>
+                </div>
+                <span class="fw-bold text-@c1" style="font-size: 0.9rem;">Đã đặt</span>
+                <small class="text-muted" style="font-size: 0.8rem;">@Model.OrderTime.ToString("dd/MM HH:mm")</small>
+            </div>
+
+            <div class="flex-grow-1 step-line @(l1 == "success" ? "bg-success" : "bg-light-step")"></div>
+
+            <div class="d-flex flex-column align-items-center" style="width: 90px;">
+                @if (currentStatus == 1)
+                {
+                    <div class="rounded-circle bg-white border border-danger text-danger d-flex align-items-center justify-content-center mb-2 shadow-sm step-icon" style="border-width: 2px !important;">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                    <span class="fw-bold text-danger" style="font-size: 0.9rem;">Chờ duyệt</span>
+                }
+                else
+                {
+                    <div class="rounded-circle @(c2 == "light" ? "bg-light-step border" : "bg-success text-white shadow-sm") d-flex align-items-center justify-content-center mb-2 step-icon">
+                        <i class="bi bi-card-checklist fs-4"></i>
+                    </div>
+                    <span class="fw-bold @(c2 == "light" ? "text-muted" : "text-success")" style="font-size: 0.9rem;">Đã duyệt</span>
+                    @if (Model.AcceptTime.HasValue && Model.AcceptTime.Value.Year > 2000)
+                    {
+                        <small class="text-muted" style="font-size: 0.8rem;">@Model.AcceptTime.Value.ToString("dd/MM HH:mm")</small>
+                    }
+                }
+            </div>
+
+            <div class="flex-grow-1 step-line @(l2 == "success" ? "bg-success" : "bg-light-step")"></div>
+
+            <div class="d-flex flex-column align-items-center" style="width: 90px;">
+                <div class="rounded-circle @(c3 == "light" ? "bg-light-step border" : "bg-success text-white shadow-sm") d-flex align-items-center justify-content-center mb-2 step-icon">
+                    <i class="bi bi-truck fs-4"></i>
+                </div>
+                <span class="fw-bold @(c3 == "light" ? "text-muted" : "text-success")" style="font-size: 0.9rem;">Đang giao</span>
+                @if (Model.ShippedTime.HasValue && Model.ShippedTime.Value.Year > 2000)
+                {
+                    <small class="text-muted" style="font-size: 0.8rem;">@Model.ShippedTime.Value.ToString("dd/MM HH:mm")</small>
+                }
+            </div>
+
+            <div class="flex-grow-1 step-line @(l3 == "success" ? "bg-success" : "bg-light-step")"></div>
+
+            <div class="d-flex flex-column align-items-center" style="width: 90px;">
+                <div class="rounded-circle @(c4 == "light" ? "bg-light-step border" : "bg-success text-white shadow-sm") d-flex align-items-center justify-content-center mb-2 step-icon">
+                    <i class="bi bi-house-check fs-4"></i>
+                </div>
+                <span class="fw-bold @(c4 == "light" ? "text-muted" : "text-success")" style="font-size: 0.9rem;">Hoàn tất</span>
+                @if (Model.FinishedTime.HasValue && Model.FinishedTime.Value.Year > 2000)
+                {
+                    <small class="text-muted" style="font-size: 0.8rem;">@Model.FinishedTime.Value.ToString("dd/MM HH:mm")</small>
+                }
+            </div>
+        </div>
+
+        @if (isCanceled)
+        {
+            <div class="alert alert-danger mt-5 mb-0 border-0 shadow-sm text-center rounded-3">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <span class="fs-6"><strong>Đơn hàng đã bị @(currentStatus == -1 ? "hủy" : "từ chối")</strong>. Tiến trình giao dịch đã kết thúc.</span>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-lg-4 mb-4 mb-lg-0">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-primary mb-4"><i class="bi bi-person-lines-fill me-2"></i>Thông tin giao nhận</h5>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Người nhận</small>
+                    <p class="mb-0 fw-bold">@Model.CustomerName</p>
+                </div>
+
+                <div class="mb-4">
+                    <small class="text-muted d-block mb-1">Địa chỉ giao hàng</small>
+                    <p class="mb-0 fw-bold">@Model.DeliveryAddress, @Model.DeliveryProvince</p>
+                </div>
+
+                @if (currentStatus == 1 || currentStatus == 2)
+                {
+                    <div class="mt-auto pt-3 border-top">
+                        <form action="~/Order/Cancel/@Model.OrderID" method="post" onsubmit="confirmCancelOrder(event, this, 'Hành động này không thể hoàn tác. Bạn chắc chắn muốn hủy?');">
+                            <button type="submit" class="btn btn-outline-danger w-100 fw-bold rounded-3 py-2">
+                                <i class="bi bi-x-circle me-1"></i> HỦY ĐƠN HÀNG
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-body p-0 overflow-hidden" style="border-radius: 16px;">
+                <table class="table table-hover align-middle mb-0 border-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 py-3 border-0">Sản phẩm</th>
+                            <th class="text-center py-3 border-0">Số lượng</th>
+                            <th class="text-end py-3 border-0">Đơn giá</th>
+                            <th class="text-end pe-4 py-3 border-0">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (details != null)
+                        {
+                            foreach (var item in details)
+                            {
+                                <tr>
+                                    <td class="ps-4 py-3 border-light">
+                                        <h6 class="mb-0 fw-bold text-dark">@item.ProductName</h6>
+                                        <small class="text-muted">ĐVT: @item.Unit</small>
+                                    </td>
+                                    <td class="text-center border-light">@item.Quantity</td>
+                                    <td class="text-end text-secondary border-light">@item.SalePrice.ToString("N0") ₫</td>
+                                    <td class="text-end pe-4 fw-bold text-primary border-light">@item.TotalPrice.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot class="bg-light">
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold fs-5 py-4 border-0">TỔNG CỘNG:</td>
+                            <td class="text-end pe-4 fw-bold fs-4 text-danger py-4 border-0">@total.ToString("N0") ₫</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmCancelOrder(e, form, message) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Xác nhận hủy đơn',
+                text: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Hủy đơn!',
+                cancelButtonText: 'Đóng',
+                customClass: {
+                    popup: 'rounded-4'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
+}

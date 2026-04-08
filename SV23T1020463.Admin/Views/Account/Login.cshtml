@@ -1,0 +1,180 @@
+﻿@{
+    ViewBag.Title = "Đăng nhập hệ thống";
+    Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Đăng nhập - Tai Nguyen Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <link rel="stylesheet" href="~/lib/overlay-scrollbars/overlayscrollbars.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/adminlte/css/adminlte.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+        body.login-page {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-box-custom {
+            width: 850px;
+            max-width: 95%;
+        }
+
+        .login-card {
+            border-radius: 1.25rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: none;
+            overflow: hidden; 
+        }
+        .brand-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #0044b5 100%);
+            color: white;
+        }
+
+        .login-icon {
+            font-size: 5rem;
+            margin-bottom: 15px;
+        }
+        /* Style cho nút và input */
+        .btn-login {
+            padding: 0.75rem;
+            font-size: 1.1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+
+            .btn-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            }
+
+        .input-group-text {
+            background-color: transparent;
+            border-right: none;
+        }
+
+        .form-control.login-input {
+            border-left: none;
+        }
+
+            .form-control.login-input:focus {
+                box-shadow: none;
+                border-color: #dee2e6;
+            }
+
+        .input-group:focus-within {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            border-radius: 0.375rem;
+        }
+
+            .input-group:focus-within .input-group-text,
+            .input-group:focus-within .form-control {
+                border-color: #86b7fe;
+            }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        input[type="password"]::-ms-reveal {
+            display: none;
+        }
+
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="login-page">
+    <div class="login-box-custom">
+        <div class="card login-card">
+            <div class="row g-0">
+
+                <div class="col-md-5 brand-section d-none d-md-flex flex-column justify-content-center align-items-center p-5 text-center">
+                    <i class="bi bi-shop login-icon text-white"></i>
+                    <h2 class="fw-bold mb-2">Tai Nguyen Admin</h2>
+                    <p class="mb-0 text-white-50">Hệ thống quản trị và điều hành cửa hàng chuyên nghiệp</p>
+                </div>
+
+                <div class="col-md-7 bg-white">
+                    <div class="card-body p-4 p-md-5 pt-5 pb-4 h-100 d-flex flex-column justify-content-center">
+
+                        <div class="d-md-none text-center mb-4">
+                            <i class="bi bi-shop text-primary" style="font-size: 3rem;"></i>
+                            <h3 class="fw-bold mb-0 text-dark">Tai Nguyen Shop</h3>
+                        </div>
+
+                        <h4 class="fw-bold mb-4 text-center text-dark">ĐĂNG NHẬP</h4>
+
+                        <form action="~/Account/Login" method="post">
+                            <div class="mb-4">
+                                <div class="input-group input-group-lg border rounded">
+                                    <span class="input-group-text text-muted"><i class="bi bi-envelope"></i></span>
+                                    <input type="text" name="username" value="@ViewBag.UserName" class="form-control login-input" placeholder="Tên đăng nhập hoặc Email" autocomplete="username" autofocus />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="input-group input-group-lg border rounded">
+                                    <span class="input-group-text text-muted"><i class="bi bi-lock-fill"></i></span>
+                                    <input type="password" name="password" id="passwordInput" class="form-control login-input border-end-0" placeholder="Mật khẩu" autocomplete="current-password" />
+                                    <span class="input-group-text cursor-pointer bg-white" id="togglePassword">
+                                        <i class="bi bi-eye-slash text-muted" id="eyeIcon"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 text-center" style="min-height: 24px;">
+                                @Html.ValidationMessage("Error", new { @class = "text-danger fw-bold fs-6" })
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-login fw-bold">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i> Đăng nhập
+
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-5 text-muted" style="font-size: 0.85rem;">
+                            &copy; @DateTime.Now.Year - Tai Nguyen Admin
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/overlay-scrollbars/overlayscrollbars.browser.es6.min.js"></script>
+    <script src="~/lib/popperjs/popper.min.js"></script>
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="~/lib/adminlte/js/adminlte.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            togglePassword.addEventListener('click', function () {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                if (type === 'text') {
+                    eyeIcon.classList.remove('bi-eye-slash');
+                    eyeIcon.classList.add('bi-eye');
+                } else {
+                    eyeIcon.classList.remove('bi-eye');
+                    eyeIcon.classList.add('bi-eye-slash');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
